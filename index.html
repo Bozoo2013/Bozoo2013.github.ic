@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>مفكرة الواجبات</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <h1>📘 مفكرة الواجبات</h1>
+
+    <form id="taskForm">
+      <input type="text" id="title" placeholder="اسم الواجب (مثال: واجب رياضيات)" required />
+      <input type="text" id="subject" placeholder="المادة (مثال: رياضيات)" />
+      <div class="row">
+        <input type="date" id="dueDate" required />
+        <input type="time" id="dueTime" required />
+      </div>
+
+      <label class="row-inline">
+        <input type="checkbox" id="important" />
+        مهم
+      </label>
+
+      <label for="reminder">تذكير قبل:</label>
+      <select id="reminder">
+        <option value="5">5 دقائق</option>
+        <option value="30">30 دقيقة</option>
+        <option value="60">1 ساعة</option>
+        <option value="1440" selected>1 يوم</option>
+      </select>
+
+      <button type="submit" id="addBtn">أضف الواجب</button>
+    </form>
+
+    <h2>قائمة الواجبات</h2>
+    <div id="tasksContainer"></div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
+<button onclick="printTasks()">🖨️ طباعة/تصدير PDF</button>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<button onclick="exportPDF()">📄 تصدير كـ PDF</button>
+<script type="module">
+  // Import SDKs
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
+  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } 
+    from "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
+
+  // 🔑 حط البيانات الخاصة بك هنا من Firebase Console
+  const firebaseConfig = {
+    apiKey: "YOUR_API_KEY",
+    authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+    projectId: "YOUR_PROJECT_ID",
+    storageBucket: "YOUR_PROJECT_ID.appspot.com",
+    messagingSenderId: "SENDER_ID",
+    appId: "APP_ID"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+
+  // مثال: تسجيل مستخدم جديد
+  async function register(email, password) {
+    try {
+      const userCred = await createUserWithEmailAndPassword(auth, email, password);
+      console.log("User registered:", userCred.user);
+    } catch (err) {
+      alert(err.message);
+    }
+  }
+
+  // مثال: تسجيل الدخول
+  async function login(email, password) {
+    try {
+      const userCred = await signInWithEmailAndPassword(auth, email, password);
+      console.log("Logged in:", userCred.user);
+    } catch (err) {
+      alert(err.message);
+    }
+  }
+
+  // مثال: تسجيل الخروج
+  async function logout() {
+    await signOut(auth);
+    console.log("Logged out");
+  }
+</script>
+<div id="authSection">
+  <h2>🔑 تسجيل الدخول</h2>
+  <input type="email" id="email" placeholder="البريد" />
+  <input type="password" id="password" placeholder="كلمة المرور" />
+  <button onclick="register(email.value, password.value)">تسجيل جديد</button>
+  <button onclick="login(email.value, password.value)">دخول</button>
+  <button onclick="logout()">خروج</button>
+</div>
+<h2>لوحة الإدارة 🏫</h2>
+
+<h3>إضافة طالب</h3>
+<input id="studentName" placeholder="اسم الطالب">
+<input id="studentClass" placeholder="الصف">
+<button onclick="addStudent()">إضافة</button>
+
+<h3>إضافة معلم</h3>
+<input id="teacherName" placeholder="اسم المعلم">
+<input id="teacherSubject" placeholder="المادة">
+<button onclick="addTeacher()">إضافة</button>
+
+<h3>إرسال إعلان عام</h3>
+<input id="announcementText" placeholder="نص الإعلان">
+<button onclick="sendAnnouncement()">إرسال</button>
+
+<div id="allStudents"></div>
+<div id="allTeachers"></div>
+<div id="announcements"></div>
+
+
